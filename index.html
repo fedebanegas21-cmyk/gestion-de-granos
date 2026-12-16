@@ -1,4 +1,4 @@
-<!doctype html><html lang="es"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Gestión de Granos</title><link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#173d30"><link rel="apple-touch-icon" href="./icon-192.png?v=2"><link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=2"><style>
+<!doctype html><html lang="es"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src https://*.supabase.co; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Gestión de Granos</title><link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#173d30"><link rel="apple-touch-icon" href="./icon-192.png?v=2"><link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=2"><style>
 :root{color-scheme:light;--forest:#173d30;--forest-deep:#123426;--green:#2b6247;--green-dark:#21543b;--paper:#fff;--canvas:#f3f5f2;--border:#dce4dc;--ink:#213b30;--muted:#63786b;--gold:#e1b859;--danger:#a13d35;--side:236px}
 *{box-sizing:border-box}
 html{min-height:100%;scroll-padding-top:16px}
@@ -158,14 +158,22 @@ details>summary{cursor:pointer;padding:8px 0;color:var(--forest);font-weight:650
 @media(max-width:350px){.dash-metrics68{grid-template-columns:1fr}.dash-actions68{flex-direction:column}}
 @media print{body{padding:0}header,#status56,button{display:none!important}main{max-width:none;padding:0}.scroll{overflow:visible}section,.tile{box-shadow:none}}
 
-</style><header><div class="brand68"><img src="./icon-192.png?v=2" alt="" width="46" height="46"><div><h1>Gestión de Granos</h1><small>Planta de silos · v1.68</small></div></div><nav id="nav" aria-label="Apartados"></nav><button id="installPwa" hidden style="margin-top:12px">Instalar aplicación</button><p id="pwaStatus" role="status" style="font-size:13px;margin-bottom:0"></p></header><div id="status56" role="status" style="padding:10px 20px;background:#e5efe8;font-weight:600" aria-live="polite"></div><main id="main"></main><script>
+
+.syncStatus69{color:#4f6856;background:#f0f5ef;border:1px solid #dbe5db;border-radius:7px;padding:10px 13px;font-size:13px;font-weight:600;overflow-wrap:anywhere}
+#syncStatus69{max-width:1560px;margin:0 auto;border-radius:0;border:0;border-bottom:1px solid #d6e1d5;padding:7px clamp(14px,2.3vw,29px);font-size:12px}
+.syncStatus69[data-tone=warn]{color:#874e1e;background:#fff4dc;border-color:#eed4a1}
+.syncStatus69[data-tone=ok]{color:#275e40;background:#e4f0e4;border-color:#b9d4bb}
+.syncButtons69{display:flex;flex-wrap:wrap;gap:8px}
+#syncConflict69{background:#fff8eb;border:1px solid #ead1a7;border-radius:10px;padding:15px;margin-top:12px}
+
+</style><header><div class="brand68"><img src="./icon-192.png?v=2" alt="" width="46" height="46"><div><h1>Gestión de Granos</h1><small>Planta de silos · v1.69</small></div></div><nav id="nav" aria-label="Apartados"></nav><button id="installPwa" hidden style="margin-top:12px">Instalar aplicación</button><p id="pwaStatus" role="status" style="font-size:13px;margin-bottom:0"></p></header><div id="status56" role="status" style="padding:10px 20px;background:#e5efe8;font-weight:600" aria-live="polite"></div><div id="syncStatus69" class="syncStatus69" role="status" aria-live="polite">Sincronización no configurada</div><main id="main"></main><script>
 let db={names:['Productor 1','Productor 2'],moves:[],almacen:{units:[],events:[],active:''}};
 let idb56, revision56=0, pending56=false, ready56=false, failed56=false;
 function status56(msg,locked){document.getElementById('status56').textContent=msg;document.querySelector('header').inert=locked;document.getElementById('main').inert=locked;}
 function open56(){return new Promise((resolve,reject)=>{const r=indexedDB.open('GestionDeGranos-v156',2);r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains('state'))d.createObjectStore('state');if(!d.objectStoreNames.contains('moves')){const m=d.createObjectStore('moves',{keyPath:'id'});m.createIndex('campaign',['season','crop']);m.createIndex('lot','lot');m.createIndex('producer','p');}if(!d.objectStoreNames.contains('events'))d.createObjectStore('events');};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);r.onblocked=()=>reject(Error('Base bloqueada por otra ventana'));});}
 let split57=false, reload57=false;
 function read56(){return new Promise((resolve,reject)=>{const t=idb56.transaction(['state','moves','events'],'readonly'),r=t.objectStore('state').get('current'),m=t.objectStore('moves').getAll(),e=t.objectStore('events').getAll();t.oncomplete=()=>{let v=r.result;if(v?.split){split57=true;const by=new Map(m.result.map(x=>[x.id,x]));v.data.moves=v.data.moveOrder.map(id=>by.get(id));delete v.data.moveOrder;if(v.data.almacen)v.data.almacen.events=e.result;}resolve(v);};t.onabort=t.onerror=()=>reject(t.error||Error('Lectura fallida'));});}
-function persist56(next){if(!ready56||pending56||failed56)throw Error('Almacenamiento no disponible o guardado en curso');const previous=db,mode67=persistMode67;auditPrepare67(previous,next,mode67);const backupChange67=backupChanges67(previous,next),meta={...next};meta.moveOrder=next.moves.map(m=>m.id);delete meta.moves;if(meta.almacen){meta.almacen={...meta.almacen};delete meta.almacen.events;}const old=new Map(previous.moves.map(m=>[m.id,m])), ids=new Set(next.moves.map(m=>m.id)), oldEvents=previous.almacen?.events||[], events=next.almacen?.events||[];const t=idb56.transaction(['state','moves','events'],'readwrite',{durability:'strict'}),store=t.objectStore('state'),ms=t.objectStore('moves'),es=t.objectStore('events'),r=store.get('current');pending56=true;status56('Guardando… no cierres esta ventana.',true);r.onsuccess=()=>{try{if((r.result?.revision||0)!==revision56){t.abort();return;}if(!split57){ms.clear();es.clear();}else{for(const id of old.keys())if(!ids.has(id))ms.delete(id);for(let i=events.length;i<oldEvents.length;i++)es.delete(i);}for(const m of next.moves)if(!split57||JSON.stringify(old.get(m.id))!==JSON.stringify(m))ms.put(m);for(let i=0;i<events.length;i++)if(!split57||JSON.stringify(oldEvents[i])!==JSON.stringify(events[i]))es.put(events[i],i);store.put({revision:revision56+1,split:true,data:meta},'current');}catch(err){t.abort();}};t.oncomplete=()=>{revision56++;split57=true;pending56=false;status56('Guardado en IndexedDB.',false);try{backupAfterSave67(backupChange67,mode67);}catch{}if(reload57)location.reload();};t.onabort=()=>{pending56=false;failed56=true;reload57=false;db=previous;status56('NO GUARDADO. Recargá la página antes de continuar.',true);alert('No se pudo confirmar el guardado. La operación no fue persistida. Recargá la página.');};}
+function persist56(next){if(!ready56||pending56||failed56)throw Error('Almacenamiento no disponible o guardado en curso');const previous=db,mode67=persistMode67;auditPrepare67(previous,next,mode67);const backupChange67=backupChanges67(previous,next),meta={...next};meta.moveOrder=next.moves.map(m=>m.id);delete meta.moves;if(meta.almacen){meta.almacen={...meta.almacen};delete meta.almacen.events;}const old=new Map(previous.moves.map(m=>[m.id,m])), ids=new Set(next.moves.map(m=>m.id)), oldEvents=previous.almacen?.events||[], events=next.almacen?.events||[];const t=idb56.transaction(['state','moves','events'],'readwrite',{durability:'strict'}),store=t.objectStore('state'),ms=t.objectStore('moves'),es=t.objectStore('events'),r=store.get('current');pending56=true;status56('Guardando… no cierres esta ventana.',true);r.onsuccess=()=>{try{if((r.result?.revision||0)!==revision56){t.abort();return;}if(!split57){ms.clear();es.clear();}else{for(const id of old.keys())if(!ids.has(id))ms.delete(id);for(let i=events.length;i<oldEvents.length;i++)es.delete(i);}for(const m of next.moves)if(!split57||JSON.stringify(old.get(m.id))!==JSON.stringify(m))ms.put(m);for(let i=0;i<events.length;i++)if(!split57||JSON.stringify(oldEvents[i])!==JSON.stringify(events[i]))es.put(events[i],i);store.put({revision:revision56+1,split:true,data:meta},'current');}catch(err){t.abort();}};t.oncomplete=()=>{revision56++;split57=true;pending56=false;status56('Guardado en IndexedDB.',false);try{backupAfterSave67(backupChange67,mode67);}catch{}try{syncAfterCommit69(mode67);}catch{}if(reload57)location.reload();};t.onabort=()=>{pending56=false;failed56=true;reload57=false;db=previous;status56('NO GUARDADO. Recargá la página antes de continuar.',true);alert('No se pudo confirmar el guardado. La operación no fue persistida. Recargá la página.');};}
 async function boot56(){status56('Abriendo almacenamiento…',true);try{idb56=await open56();idb56.onversionchange=()=>{idb56.close();failed56=true;status56('Base actualizada en otra ventana. Recargá la página.',true);};const saved=await read56();if(saved){integrity54(saved.data.moves,saved.data.names);db=saved.data;revision56=saved.revision;}ready56=true;status56('IndexedDB listo.',false);entryResume62();outResume64();render();}catch(e){failed56=true;status56('No se pudo abrir IndexedDB: '+e.message+'. No se habilitará la carga de datos.',true);}}
 window.addEventListener('beforeunload',e=>{if(pending56){e.preventDefault();e.returnValue='';}});
 function ticketKey(season,crop,lot){return JSON.stringify([season.trim(),crop,lot.trim()])}function ticketCounters(data){let counters={...data.ticketCounters};for(const m of data.moves){if(m.type!=='in')continue;let k=ticketKey(m.season,m.crop,String(m.lot??'')),n=/^\d+$/.test(String(m.ticket))?Number(m.ticket):0;if(Number.isSafeInteger(n))counters[k]=Math.max(Number(counters[k])||0,n)}return counters}function nextTicket(season,crop,lot){return String((ticketCounters(db)[ticketKey(season,crop,lot)]||0)+1).padStart(3,'0')}function outKey(season,crop,p,destination){return JSON.stringify([season.trim(),crop,Number(p),String(destination??'').trim().replace(/\s+/g,' ').toLocaleLowerCase('es-AR')])}function outCounters(data){let counters={...data.outCounters};for(const m of data.moves){if(m.type!=='out')continue;let k=outKey(m.season,m.crop,m.p,m.destination),n=/^\d+$/.test(String(m.ticket))?Number(m.ticket):0;if(Number.isSafeInteger(n))counters[k]=Math.max(Number(counters[k])||0,n)}return counters}function nextOut(season,crop,p,destination){return String((outCounters(db)[outKey(season,crop,p,destination)]||0)+1).padStart(3,'0')}function rateKey(season,crop){return JSON.stringify([season,crop])}function rateArray(v){return Array.isArray(v)?v:typeof v==='number'?[v,100-v]:null}function latestRates(season,crop){let k=rateKey(season,crop);if(db.rates?.[k]!==undefined)return rateArray(db.rates[k]);let a=db.moves.filter(m=>m.type==='in'&&m.season===season&&m.crop===crop).sort((a,b)=>b.id-a.id);return a.length?rateArray(a[0].rates??a[0].pct):undefined}function campaignPct(season,crop){let r=latestRates(season,crop);if(r===undefined)return undefined;if(!goodRates(r)||r.length>db.names.length)return null;return r.length<db.names.length?undefined:r}function rateFields(){return db.names.map((n,i)=>field('Participación '+n+' (%)','pct'+i,'number',i<2?'50':'0','required min="0" max="100" step="0.01"')).join('')}function readRates(){return db.names.map((_,i)=>Number($('pct'+i).value))}function goodRates(v){return Array.isArray(v)&&v.length>0&&v.every(x=>typeof x==='number'&&Number.isFinite(x)&&x>=0&&x<=100)&&Math.abs(v.reduce((a,b)=>a+b,0)-100)<1e-8}function allocate(kg,r){if(!Number.isSafeInteger(kg)||kg<0||!goodRates(r))throw Error('Distribución inválida');let sum=r.reduce((a,b)=>a+b,0),raw=r.map(p=>kg*(p/sum)),parts=raw.map(Math.floor),left=kg-parts.reduce((a,b)=>a+b,0);let order=raw.map((v,i)=>({i,f:v-parts[i]})).filter(x=>r[x.i]>0).sort((a,b)=>b.f-a.f||a.i-b.i);for(let j=0;j<left;j++)parts[order[j%order.length].i]++;return parts}function rateKeys(){return [...new Set([...Object.keys(db.rates||{}).filter(k=>{try{let a=JSON.parse(k);return Array.isArray(a)&&a.length===2}catch{return false}}),...db.moves.filter(m=>m.type==='in').map(m=>rateKey(m.season,m.crop))])]}let tab='Inicio',filterCrop='',filterSeason='',filterProducer='',filterFrom='',filterTo='',filterDestination='';const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),fmt=n=>Number(n).toLocaleString('es-AR',{maximumFractionDigits:3}),today=()=>new Date().toLocaleDateString('en-CA'),date=()=>{let d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};function save(next){try{integrity54(next.moves,next.names);const previous=new Map(db.moves.map(m=>[m.id,m]));for(const m of next.moves){if(['seed','seed-return','merma','volatil'].includes(m.purpose)&&!goodRates(m.rates)){const old=previous.get(m.id);if(!old||JSON.stringify(old)!==JSON.stringify(m))throw Error('Porcentajes manuales obligatorios en movimientos nuevos o modificados');}}if(!valid53(next.moves))throw Error("Saldos inválidos");persist56(next);db=next;return true}catch(e){alert('No se pudo guardar: '+e.message);return false}}function catalog(name,data=db){let values=[...(Array.isArray(data.catalogs?.[name])?data.catalogs[name]:[]),...data.moves.map(m=>m[name])];return [...new Set(values.filter(v=>typeof v==='string'&&v.trim()).map(v=>v.trim()))].sort((a,b)=>a.localeCompare(b,'es',{numeric:true}))}function varietyCatalog(crop){return [...new Set([...(db.varieties?.[crop]||[]),...db.moves.filter(m=>m.crop===crop).map(m=>m.variety).filter(Boolean)])].sort((a,b)=>a.localeCompare(b,'es'))}function refreshVarieties(){let el=$('variety'),crop=$('crop').value,old=el.dataset.crop===crop?el.value:'';el.innerHTML='<option value="">Seleccionar...</option>'+varietyCatalog(crop).map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join('');el.dataset.crop=crop;el.value=old}function addVariety(){let crop=$('crop').value,raw=prompt('Nueva variedad de '+crop+':');if(raw===null)return;let v=raw.trim().replace(/\s+/g,' ');if(!v)return;let list=varietyCatalog(crop),old=list.find(x=>x.toLowerCase()===v.toLowerCase());v=old||v;if(!old&&!save({...db,varieties:{...db.varieties,[crop]:[...list,v]}}))return;refreshVarieties();$('variety').value=v}function driverKey(v){return String(v??'').trim().replace(/\s+/g,' ').toLocaleLowerCase('es-AR')}function driverPlates(data){let pairs=Object.create(null);for(const m of data.moves){if(m.purpose!=='seed'&&driverKey(m.driver)&&String(m.plate??'').trim())pairs[driverKey(m.driver)]=String(m.plate).trim()}for(const [k,v] of Object.entries(data.driverPlates||{})){if(typeof v==='string'&&v.trim())pairs[driverKey(k)]=v}return pairs}function fillDriverPlate(){ $('plate').value=driverPlates(db)[driverKey($('driver').value)]||'';}
@@ -1202,6 +1210,285 @@ storageView=function(){const base=storageView68base();const marker='<div class="
 const go68base=go;
 go=function(t){const changed=t!==tab;go68base(t);if(changed&&typeof window.scrollTo==='function')window.scrollTo(0,0);const nav=$('nav');if(nav&&typeof nav.querySelector==='function'){const current=nav.querySelector('.active');if(current&&typeof current.getBoundingClientRect==='function'&&typeof nav.scrollLeft==='number'){const r=current.getBoundingClientRect(),n=nav.getBoundingClientRect();if(r.left<n.left)nav.scrollLeft-=n.left-r.left;else if(r.right>n.right)nav.scrollLeft+=r.right-n.right;}}};
 
-boot56();</script><script>
+// v1.69: optional, owner-scoped cloud sync. Credentials and sync anchors never enter db/export files.
+const SYNC_KEY69='granos-cloud-v169', BLOCK69=128, HASH69=/^[0-9a-f]{64}$/;
+let syncBusy69=false,syncTimer69=null,syncText69='Sincronización no configurada',syncTone69='neutral',syncConflict69=false;
+function syncRead69(){try{const r=JSON.parse(localStorage.getItem(SYNC_KEY69)||'null');return r&&typeof r==='object'?r:null;}catch{return null;}}
+function syncWrite69(c){localStorage.setItem(SYNC_KEY69,JSON.stringify(c));}
+function syncSame69(a,b){return !!a&&!!b&&a.url===b.url&&a.uid===b.uid&&a.key===b.key;}
+function syncPatch69(c,p){const current=syncRead69();if(!syncSame69(current,c))throw Error('La conexión fue modificada en otra ventana.');const next={...current,...p};syncWrite69(next);return next;}
+function syncMessage69(text,tone='neutral'){syncText69=text;syncTone69=tone;syncRefresh69();}
+function syncRefresh69(){
+ const el=$('syncStatus69');if(el){el.textContent=syncText69;if(el.dataset)el.dataset.tone=syncTone69;}
+ const status=$('syncPanelStatus69');if(status){status.textContent=syncText69;if(status.dataset)status.dataset.tone=syncTone69;}
+ const c=syncRead69(), actions=$('syncConflict69');if(actions)actions.hidden=!syncConflict69||!c?.session;
+ const toggle=$('syncToggle69');if(toggle){toggle.textContent=c?.enabled?'Pausar sincronización':'Reanudar sincronización';toggle.disabled=!c?.session;}
+}
+function syncSchedule69(ms=1800){clearTimeout(syncTimer69);syncTimer69=setTimeout(()=>{syncTimer69=null;void syncRun69('auto');},ms);}
+function syncAfterCommit69(mode){
+ if(mode==='cloud'||mode==='export')return;
+ const c=syncRead69();if(!c?.session)return;
+ if(['reset','restore','transfer'].includes(mode)){
+  syncPatch69(c,{enabled:false,needsReview:true,anchor:mode==='reset'?null:c.anchor,pending:null});
+  syncMessage69('Sincronización pausada después de una modificación de la base completa. Revisá Configuración.','warn');return;
+ }
+ if(c.enabled){syncMessage69('Cambios guardados localmente · pendientes de revisar en la nube');syncSchedule69();}
+}
+function syncProject69(url,key){
+ let parsed;try{parsed=new URL(url.trim());}catch{throw Error('Ingresá la URL del proyecto Supabase.');}
+ if(!/^https:\/\/[a-z0-9]{12,40}\.supabase\.co$/.test(parsed.origin)||parsed.username||parsed.password||parsed.port||!['','/'].includes(parsed.pathname)||parsed.search||parsed.hash)throw Error('Usá la URL HTTPS del proyecto *.supabase.co, sin rutas.');
+ key=key.trim();
+ let valid=/^sb_publishable_[A-Za-z0-9_-]{10,150}$/.test(key);
+ if(!valid){try{const body=key.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');valid=JSON.parse(atob(body)).role==='anon';}catch{}}
+ if(!valid)throw Error('Usá la clave publishable (o anon pública). Nunca una clave secret ni service_role.');
+ return {url:parsed.origin,key};
+}
+function syncEmpty69(s){return empty58(s)||canonical58(payload58(s))===canonical58({names:['Productor 1','Productor 2'],moves:[]});}
+async function digest69(value){const bytes=new TextEncoder().encode(canonical58(value));return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),x=>x.toString(16).padStart(2,'0')).join('');}
+function chunkKey69(prefix,i){return prefix+String(i).padStart(6,'0');}
+async function syncPack69(source){
+ const snap=payload58(source),meta=JSON.parse(JSON.stringify(snap)),moves=meta.moves;delete meta.moves;
+ if(!Array.isArray(moves))throw Error('Movimientos inválidos.');
+ const eventsPresent=!!meta.almacen&&Array.isArray(meta.almacen.events),events=eventsPresent?meta.almacen.events:[];
+ if(eventsPresent)delete meta.almacen.events;
+ const auditPresent=Array.isArray(meta.audit67),audit=auditPresent?meta.audit67:[];if(auditPresent)delete meta.audit67;
+ const entries=[['meta',{format:1,state:meta,counts:{m:moves.length,e:events.length,a:audit.length},eventsPresent,auditPresent}]];
+ for(const [prefix,items] of [['m',moves],['e',events],['a',audit]])for(let i=0;i<items.length;i+=BLOCK69)entries.push([chunkKey69(prefix,i/BLOCK69),items.slice(i,i+BLOCK69)]);
+ if(entries.length>30000)throw Error('La base supera la cantidad de bloques admitida.');
+ const hashes=await Promise.all(entries.map(async([k,v])=>[k,await digest69(v),v]));
+ return {hash:await hash58(snap),manifest:Object.fromEntries(hashes.map(([k,h])=>[k,h])),blocks:hashes.map(([,h,v])=>({hash:h,data:v})),snapshot:snap};
+}
+function syncManifest69(value){
+ if(!value||Array.isArray(value)||typeof value!=='object'||!Object.hasOwn(value,'meta'))throw Error('Manifiesto de sincronización inválido.');
+ const keys=Object.keys(value);
+ if(keys.length>30000||keys.some(k=>! /^(meta|[mea][0-9]{6})$/.test(k)||typeof value[k]!=='string'||!HASH69.test(value[k])))throw Error('Manifiesto de sincronización inválido.');
+ return keys;
+}
+async function syncUnpack69(manifest,blocks,hash){
+ const keys=syncManifest69(manifest);
+ for(const k of keys){if(!Object.hasOwn(blocks,k)||await digest69(blocks[k])!==manifest[k])throw Error('Bloque incompleto o alterado: '+k);}
+ const m=blocks.meta;
+ if(!m||m.format!==1||!m.state||Array.isArray(m.state)||typeof m.state!=='object'||!m.counts||typeof m.eventsPresent!=='boolean'||typeof m.auditPresent!=='boolean')throw Error('Formato de nube desconocido.');
+ const wanted=new Set(['meta']),all={};
+ for(const p of ['m','e','a']){
+  const count=m.counts[p];if(!Number.isSafeInteger(count)||count<0||count>BLOCK69*30000)throw Error('Cantidad de bloques inválida.');
+  const array=[];for(let i=0;i<Math.ceil(count/BLOCK69);i++){const k=chunkKey69(p,i);wanted.add(k);const v=blocks[k];if(!Array.isArray(v)||v.length!==Math.min(BLOCK69,count-i*BLOCK69))throw Error('Bloque faltante o tamaño inválido.');array.push(...v);}
+  all[p]=array;
+ }
+ if(wanted.size!==keys.length||keys.some(k=>!wanted.has(k)))throw Error('Bloques inesperados.');
+ const state=JSON.parse(JSON.stringify(m.state));
+ state.moves=all.m;
+ if(m.eventsPresent){if(!state.almacen||typeof state.almacen!=='object')throw Error('Almacenamiento incompleto.');state.almacen.events=all.e;}else if(all.e.length)throw Error('Eventos físicos inesperados.');
+ if(m.auditPresent)state.audit67=all.a;else if(all.a.length)throw Error('Auditoría inesperada.');
+ if(await hash58(state)!==hash)throw Error('La copia de la nube no coincide con su huella. No se aplicó.');
+ validateBackup67(JSON.parse(JSON.stringify(state)));return state;
+}
+function syncHead69(h){if(!h||!Number.isSafeInteger(h.rev)||h.rev<0||(h.rev===0?h.hash!==null:typeof h.hash!=='string'||!HASH69.test(h.hash)))throw Error('Respuesta de nube inválida.');return h;}
+function syncDecision69(localHash,head,anchor,pending,empty){
+ if(head.hash===localHash)return 'equal';
+ if(head.rev===0)return anchor||(pending&&pending.base!==null)?'missing':'initial';
+ if(pending&&head.hash===pending.hash)anchor={hash:pending.hash,rev:head.rev};
+ if(anchor&&empty&&head.hash!==localHash&&head.hash===anchor.hash)return 'conflict';
+ if(anchor&&head.hash===anchor.hash)return 'push';
+ if(anchor&&localHash===anchor.hash)return 'pull';
+ if(!anchor&&!pending&&empty)return 'firstPull';
+ return 'conflict';
+}
+class SyncError69 extends Error{constructor(msg,status=0,code=''){super(msg);this.status=status;this.code=code;}}
+async function syncHTTP69(c,path,body,session=null){
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),35000);
+ try{
+  const headers={'Content-Type':'application/json',apikey:c.key};if(session)headers.Authorization='Bearer '+session.access_token;
+  let res;try{res=await fetch(c.url+path,{method:'POST',headers,body:JSON.stringify(body),signal:controller.signal,credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer'});}catch{throw new SyncError69('Sin conexión con Supabase. Tus datos siguen guardados en este dispositivo.');}
+  let result;try{result=await res.json();}catch{throw new SyncError69('Respuesta no disponible de Supabase.',res.status);}
+  if(!res.ok){const code=result?.code||result?.error_code||'';throw new SyncError69(code==='40001'?'La nube cambió durante la sincronización. Volvé a intentar.':res.status===401||res.status===403?'Sesión vencida o acceso no autorizado.':res.status===404?'No se encuentran las funciones de sincronización. Ejecutá primero el SQL.':res.status===429?'Supabase limitó temporalmente las solicitudes.':'Supabase rechazó la operación. Revisá proyecto y configuración.',res.status,code);}
+  return result;
+ }finally{clearTimeout(timer);}
+}
+function syncSession69(raw){
+ if(!raw||typeof raw.access_token!=='string'||typeof raw.refresh_token!=='string'||typeof raw.user?.id!=='string'||!raw.user.id)throw Error('No se recibió una sesión válida.');
+ return {uid:raw.user.id,access_token:raw.access_token,refresh_token:raw.refresh_token,expires_at:Number(raw.expires_at)||Math.floor(Date.now()/1000)+(Number(raw.expires_in)||3600)};
+}
+async function syncToken69(c,force=false){
+ const current=syncRead69();if(!syncSame69(current,c)||!current.session)throw Error('Iniciá sesión para sincronizar.');
+ let s=current.session;
+ if(force||s.expires_at<Date.now()/1000+60){
+  let next;try{next=syncSession69(await syncHTTP69(current,'/auth/v1/token?grant_type=refresh_token',{refresh_token:s.refresh_token}));}catch(e){if(e.status===400||e.status===401||e.status===403)syncPatch69(current,{session:null,enabled:false});throw e;}
+  if(next.uid!==current.uid){syncPatch69(current,{session:null,enabled:false});throw Error('Cuenta de sincronización incorrecta.');}
+  const latest=syncRead69();if(!syncSame69(latest,current)||latest.session?.refresh_token!==s.refresh_token)throw Error('La sesión cambió durante la renovación.');syncPatch69(current,{session:next});s=next;
+ }
+ return s;
+}
+async function syncRPC69(c,name,body={}){
+ let s=await syncToken69(c);
+ try{return await syncHTTP69(c,'/rest/v1/rpc/'+name,body,s);}catch(e){
+  if(e.status!==401)throw e;
+  s=await syncToken69(c,true);return syncHTTP69(c,'/rest/v1/rpc/'+name,body,s);
+ }
+}
+async function syncRemote69(c,head){
+ if(!head.hash)throw Error('La nube todavía no tiene datos.');
+ const manifest=await syncRPC69(c,'gg69_manifest',{p_rev:head.rev,p_hash:head.hash}),keys=syncManifest69(manifest),blocks=Object.create(null);
+ // Reuse content-addressed local blocks; only changed blocks travel over the network.
+ try{const local=await syncPack69(db),byHash=new Map(local.blocks.map(b=>[b.hash,b.data]));for(const k of keys)if(byHash.has(manifest[k]))blocks[k]=byHash.get(manifest[k]);}catch{}
+ const missing=keys.filter(k=>!Object.hasOwn(blocks,k));
+ // Fetch blocks in bounded batches and verify against a single revision.
+ for(let i=0;i<missing.length;i+=16){const batch=missing.slice(i,i+16),part=await syncRPC69(c,'gg69_blocks',{p_rev:head.rev,p_hash:head.hash,p_keys:batch});if(!part||typeof part!=='object'||Array.isArray(part))throw Error('Bloques remotos inválidos.');for(const k of batch){if(!Object.hasOwn(part,k))throw Error('Bloque remoto faltante.');blocks[k]=part[k];}}
+ return syncUnpack69(manifest,blocks,head.hash);
+}
+function syncAssertEnabled69(c,force=false){
+ const now=syncRead69();if(!syncSame69(now,c)||!now.session||(!force&&!now.enabled))throw Error('Sincronización pausada.');
+ return now;
+}
+async function syncUpload69(c,head,packed,force=false){
+ syncAssertEnabled69(c,force);
+ const old=head.hash?await syncRPC69(c,'gg69_manifest',{p_rev:head.rev,p_hash:head.hash}):{};
+ if(head.hash)syncManifest69(old);
+ const available=new Set(Object.values(old)),seen=new Set(),needed=packed.blocks.filter(b=>!available.has(b.hash)&&!seen.has(b.hash)&&(seen.add(b.hash),true));
+ let batch=[],size=0;
+ async function flush(){if(!batch.length)return;syncAssertEnabled69(c,force);await syncRPC69(c,'gg69_stage',{p_blocks:batch});batch=[];size=0;}
+ for(const b of needed){const bytes=new TextEncoder().encode(JSON.stringify(b)).length;if(bytes>1300000)throw Error('Un bloque de configuración supera el tamaño de sincronización. Conservá la copia local.');if(batch.length>=32||size+bytes>1300000)await flush();batch.push(b);size+=bytes;}
+ await flush();syncAssertEnabled69(c,force);
+ syncPatch69(c,{pending:{hash:packed.hash,rev:head.rev,base:head.hash}});
+ const result=syncHead69(await syncRPC69(c,'gg69_commit',{p_rev:head.rev,p_old_hash:head.hash,p_hash:packed.hash,p_manifest:packed.manifest}));
+ if(result.hash!==packed.hash)throw Error('No se pudo confirmar la escritura remota.');
+ const latest=syncRead69();syncPatch69(c,{anchor:{hash:result.hash,rev:result.rev},pending:null,needsReview:latest?.needsReview&&!force?true:false,last:new Date().toISOString()});
+ return result;
+}
+function syncStable69(local,revision){return ready56&&!pending56&&!failed56&&db===local&&revision56===revision;}
+async function syncCommitted69(local,revision){
+ if(!syncStable69(local,revision))return false;
+ const live=await new Promise((resolve,reject)=>{const t=idb56.transaction(['state'],'readonly'),r=t.objectStore('state').get('current');t.oncomplete=()=>resolve(r.result?.revision||0);t.onabort=t.onerror=()=>reject(Error('No se pudo comprobar la versión local.'));});
+ if(live!==revision)throw Error('Otra ventana guardó datos. Recargá esta aplicación antes de sincronizar.');
+ return syncStable69(local,revision);
+}
+async function syncApply69(c,head,state,local,revision,force=false){
+ syncAssertEnabled69(c,force);
+ const current=syncHead69(await syncRPC69(c,'gg69_head'));if(current.rev!==head.rev||current.hash!==head.hash)throw Error('La nube cambió durante la descarga. No se reemplazaron los datos locales.');
+ syncAssertEnabled69(c,force);
+ if(!await syncCommitted69(local,revision))throw Error('Hubo cambios locales durante la descarga. Reintentá la sincronización.');
+ const next={...state,transfer58:{base:head.hash}};
+ inPersistMode67('cloud',()=>persist56(next));db=next;
+ while(pending56)await new Promise(r=>setTimeout(r,30));
+ if(failed56)throw Error('No se confirmó el guardado local. Recargá antes de continuar.');
+ syncPatch69(c,{anchor:{hash:head.hash,rev:head.rev},pending:null,needsReview:false,last:new Date().toISOString()});
+ if(db===next)render();
+}
+function syncPanel69(){
+ let c=syncRead69(),connected=!!c?.session;
+ const setup=connected?'<p><strong>Cuenta vinculada:</strong> '+esc(c.email||'')+'</p><p><small>Proyecto: '+esc(c.url)+'</small></p>':
+ '<div class="grid"><div><label for="syncURL69">URL del proyecto Supabase</label><input id="syncURL69" type="url" placeholder="https://…supabase.co" value="'+esc(c?.url||'')+'"></div><div><label for="syncKey69">Clave publishable / anon pública</label><input id="syncKey69" autocomplete="off" value="'+esc(c?.key||'')+'"></div><div><label for="syncEmail69">Correo</label><input id="syncEmail69" type="email" autocomplete="username" value="'+esc(c?.email||'')+'"></div><div><label for="syncPassword69">Contraseña</label><input id="syncPassword69" type="password" autocomplete="current-password"></div></div><p><button type="button" onclick="syncLogin69()">Vincular cuenta</button></p>';
+ return '<section id="syncPanel69"><h2>Sincronización entre dispositivos</h2><p>Opcional. Los datos se siguen guardando en esta aplicación aunque no haya conexión. Para sincronizar, utilizá el mismo proyecto y la misma cuenta en los dispositivos.</p><p id="syncPanelStatus69" class="syncStatus69" data-tone="'+esc(syncTone69)+'">'+esc(syncText69)+'</p>'+setup+(connected?'<p class="syncButtons69"><button type="button" onclick="syncRun69(\'manual\')">Sincronizar ahora</button> <button type="button" class="outline68" id="syncToggle69" onclick="syncToggle69()">'+(c.enabled?'Pausar sincronización':'Reanudar sincronización')+'</button> <button type="button" class="muted" onclick="syncRun69(\'download\')">Descargar copia de la nube</button> <button type="button" class="muted" onclick="syncLogout69()">Cerrar sesión</button></p><div id="syncConflict69" '+(syncConflict69?'':'hidden')+'><h3>Resolver diferencias</h3><p>Se conservaron ambos historiales. Descargá una copia de cada uno antes de elegir. No se fusionan automáticamente los tickets ni el stock.</p><p><button type="button" onclick="backup()">Descargar copia local</button> <button type="button" class="outline68" onclick="syncRun69(\'download\')">Descargar copia nube</button></p><p><button type="button" class="danger" onclick="syncRun69(\'forcePull\')">Conservar copia nube en este dispositivo</button> <button type="button" class="danger" onclick="syncRun69(\'forcePush\')">Conservar copia local en la nube</button></p></div>':'')+'<p><small>Durante la carga de formularios, la recepción de cambios se pospone hasta volver a Inicio o usar Sincronizar ahora. No se requiere borrar datos ni reinstalar. La contraseña no se guarda; la sesión queda en este navegador hasta cerrar sesión. La sincronización trabaja mientras la aplicación está abierta.</small></p></section>';
+}
+const syncRender69base=render;
+render=function(){syncRender69base();if(tab==='Configuración'){const main=$('main');if(main&&typeof main.insertAdjacentHTML==='function')main.insertAdjacentHTML('afterbegin',syncPanel69());}syncRefresh69();};
+async function syncLock69(fn){
+ if(syncBusy69)return;
+ if(typeof navigator==='undefined'||!navigator.locks||typeof navigator.locks.request!=='function'){syncMessage69('Este navegador no permite la coordinación segura entre ventanas. Usá Chrome actualizado.','warn');return;}
+ syncBusy69=true;
+ try{await navigator.locks.request('granos-sync69',{ifAvailable:true},async lock=>{if(lock)await fn();});}
+ finally{syncBusy69=false;}
+}
+async function syncLogin69(){
+ const password=$('syncPassword69'),p=password?.value||'';
+ try{
+  const cfg=syncProject69($('syncURL69').value,$('syncKey69').value),email=$('syncEmail69').value.trim();
+  if(!email||!p)throw Error('Completá correo y contraseña.');
+  if(!confirm('Vincular este dispositivo con tu base privada en Supabase. Los datos se enviarán solo cuando autorices la primera sincronización. ¿Continuar?'))return;
+  if(password)password.value='';
+  await syncLock69(async()=>{
+   syncMessage69('Conectando con Supabase…');
+   try{
+    const raw=await syncHTTP69(cfg,'/auth/v1/token?grant_type=password',{email,password:p}),session=syncSession69(raw),old=syncRead69();
+    const connection={...cfg,email,uid:session.uid,session,enabled:false,anchor:null,pending:null,last:null};
+    if(syncSame69(connection,old)){connection.anchor=old.anchor||null;connection.pending=old.pending||null;connection.last=old.last||null;connection.needsReview=!!old.needsReview;}
+    syncWrite69(connection);syncConflict69=false;render();syncMessage69('Cuenta vinculada. Presioná Reanudar sincronización para iniciar.','ok');
+   }catch(e){syncMessage69(e.message,'warn');}
+  });
+ }catch(e){syncMessage69(e.message,'warn');}
+}
+function syncToggle69(){
+ const c=syncRead69();if(!c?.session)return;
+ try{if(c.enabled){syncPatch69(c,{enabled:false});syncMessage69('Sincronización pausada. Los datos locales se conservan.','warn');}else{
+  if(!confirm('Reanudar sincronización automática con esta cuenta privada. ¿Continuar?'))return;
+  syncPatch69(c,{enabled:true});void syncRun69('manual');
+ }}catch(e){syncMessage69(e.message,'warn');}
+}
+async function syncLogout69(){
+ const c=syncRead69();if(!c?.session)return;
+ if(!confirm('Cerrar sesión de sincronización sin borrar los datos locales. ¿Continuar?'))return;
+ // Stop local activity immediately and revoke this session if the network permits it.
+ syncPatch69(c,{enabled:false});
+ await syncLock69(async()=>{try{await syncHTTP69(c,'/auth/v1/logout?scope=local',{},c.session);}catch{}finally{syncPatch69(c,{session:null,enabled:false});}});
+ // A busy operation may still be concluding. Never leave the local session available.
+ try{syncPatch69(c,{session:null,enabled:false});}catch{}
+ syncConflict69=false;render();syncMessage69('Sesión cerrada en este dispositivo.','neutral');
+}
+async function syncRun69(mode='auto'){
+ let cfg=syncRead69();if(!cfg?.session||(!cfg.enabled&&mode==='auto'))return;
+ if(typeof navigator!=='undefined'&&navigator.onLine===false){syncMessage69('Sin conexión · los datos quedan guardados localmente.','warn');return;}
+ if(!ready56||pending56||failed56){if(mode==='auto')syncSchedule69(4000);else syncMessage69('Esperá a que termine el guardado local.','warn');return;}
+ await syncLock69(async()=>{
+  let c=syncRead69();if(!c?.session||(!c.enabled&&mode==='auto'))return;
+  const force=['forcePush','forcePull','download'].includes(mode),local=db,revision=revision56;
+  syncMessage69('Comprobando sincronización…');
+  try{
+   if(mode==='manual'&&!c.enabled){syncMessage69('La sincronización está pausada. Presioná Reanudar.','warn');return;}
+   const localHash=await hash58(local),head=syncHead69(await syncRPC69(c,'gg69_head'));
+   if(!await syncCommitted69(local,revision)){if(mode==='auto')syncSchedule69();throw Error('Hubo cambios locales; se revisarán en la siguiente sincronización.');}
+   if(mode==='download'){const state=await syncRemote69(c,head);download('granos-copia-nube-'+date()+'.json',JSON.stringify({...state,transfer58:{base:head.hash}},null,2),'application/json');syncMessage69('Copia de nube preparada para descargar.','ok');return;}
+   if(mode==='forcePull'){
+    const state=await syncRemote69(c,head);
+    if(!await syncCommitted69(local,revision))throw Error('Cambió la base local; reintentá.');
+    if(!backup())throw Error('No se pudo preparar la copia local.');
+    if(prompt('Se reemplazará esta base local por la copia de la nube. Confirmá que guardaste la copia local. Escribí NUBE para continuar.')!=='NUBE'){syncMessage69('Operación cancelada. No se cambiaron datos.','warn');return;}
+    await syncApply69(c,head,state,local,revision,true);syncConflict69=false;syncMessage69('Versión de nube incorporada.','ok');return;
+   }
+   if(mode==='forcePush'){
+    if(head.hash){const state=await syncRemote69(c,head);download('granos-copia-nube-antes-reemplazo-'+date()+'.json',JSON.stringify({...state,transfer58:{base:head.hash}},null,2),'application/json');}
+    if(!await syncCommitted69(local,revision))throw Error('Cambió la base local; reintentá.');
+    if(prompt('Se reemplazará la copia de nube por esta base local. Confirmá que guardaste la copia anterior. Escribí LOCAL para continuar.')!=='LOCAL'){syncMessage69('Operación cancelada. No se cambiaron datos.','warn');return;}
+    const packed=await syncPack69(local);validateBackup67(JSON.parse(JSON.stringify(packed.snapshot)));if(!await syncCommitted69(local,revision))throw Error('Cambió la base local; reintentá.');
+    await syncUpload69(c,head,packed,true);syncConflict69=false;syncMessage69('Base local publicada en la nube.','ok');return;
+   }
+   // Recover an acknowledged upload even if its HTTP response was lost.
+   if(c.pending&&head.hash===c.pending.hash)c=syncPatch69(c,{anchor:{hash:head.hash,rev:head.rev},pending:null});
+   const choice=c.needsReview&&head.hash&&head.hash!==localHash?'conflict':syncDecision69(localHash,head,c.anchor,c.pending,syncEmpty69(local));
+   if(choice==='conflict'||choice==='missing'){
+    syncConflict69=true;syncMessage69(choice==='missing'?'La copia de nube ya no existe. No se repuso automáticamente. Revisá Configuración.':'Conflicto: ambos dispositivos tienen cambios. Ambas copias se conservan. Revisá Configuración.','warn');return;
+   }
+   if(choice==='equal'){syncPatch69(c,{anchor:{hash:head.hash,rev:head.rev},pending:null,needsReview:false,last:new Date().toISOString()});syncConflict69=false;syncMessage69('Sincronizado · datos locales y nube coinciden.','ok');return;}
+   if(choice==='initial'||choice==='firstPull'){
+    if(mode==='auto'){syncMessage69('Primera sincronización: abrí Configuración y presioná Sincronizar ahora.','warn');return;}
+    if(!confirm(choice==='initial'?'La nube está vacía. ¿Publicar la base guardada en este dispositivo como primera copia?':'Esta base local está vacía. ¿Descargar la copia existente de la nube?')){syncMessage69('Primera sincronización cancelada.','warn');return;}
+   }
+   if(choice==='pull'||choice==='firstPull'){
+    if(mode==='auto'&&tab!=='Inicio'){syncMessage69('Hay datos nuevos en la nube. Volvé a Inicio o sincronizá manualmente para recibirlos.','warn');return;}
+    if(mode==='manual'&&tab!=='Inicio'&&!confirm('Se recibió una versión nueva. Se actualizará la pantalla; completá cualquier carga pendiente antes de continuar. ¿Actualizar ahora?'))return;
+    const state=await syncRemote69(c,head);if(mode==='auto'&&tab!=='Inicio')throw Error('Recepción pospuesta para no interrumpir un formulario.');
+    await syncApply69(c,head,state,local,revision);
+    syncConflict69=false;syncMessage69('Sincronizado · datos recibidos.','ok');return;
+   }
+   const packed=await syncPack69(local);validateBackup67(JSON.parse(JSON.stringify(packed.snapshot)));
+   if(!await syncCommitted69(local,revision))throw Error('Cambió la base local durante la preparación; se reintentará.');
+   await syncUpload69(c,head,packed);
+   syncConflict69=false;syncMessage69(db===local?'Sincronizado · cambios enviados.':'Cambios enviados; hay nuevas cargas locales pendientes.','ok');
+   if(db!==local)syncSchedule69();
+  }catch(e){syncMessage69(e.message||'No se pudo sincronizar. Los datos locales se mantienen.','warn');}
+ });
+}
+const syncGo69base=go;
+go=function(t){syncGo69base(t);if(t==='Inicio'&&syncRead69()?.enabled)syncSchedule69(500);};
+function syncBoot69(){
+ const c=syncRead69();if(c?.session){syncText69=c.enabled?'Sincronización pendiente de comprobar.':'Sincronización pausada.';syncSchedule69(1500);}syncRefresh69();
+ window.addEventListener('online',()=>syncSchedule69(1000));
+ window.addEventListener('focus',()=>{if(syncRead69()?.enabled)syncSchedule69(500);});
+ window.addEventListener('offline',()=>{if(syncRead69()?.enabled)syncMessage69('Sin conexión · datos guardados localmente.','warn');});
+ window.addEventListener('storage',e=>{if(e.key===SYNC_KEY69)syncRefresh69();});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&syncRead69()?.enabled)syncSchedule69(500);});
+ setInterval(()=>{if(!document.hidden&&syncRead69()?.enabled)void syncRun69('auto');},45000);
+}
+
+boot56();syncBoot69();</script><script>
 (()=>{let promptEvent;const b=document.getElementById('installPwa'),s=document.getElementById('pwaStatus');window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptEvent=e;b.hidden=false});b.onclick=async()=>{if(!promptEvent)return;await promptEvent.prompt();promptEvent=null;b.hidden=true};window.addEventListener('appinstalled',()=>{b.hidden=true});if(!('serviceWorker' in navigator)||!window.isSecureContext||location.protocol==='file:'){s.textContent='Para instalar y activar el modo offline, abrí la aplicación desde HTTPS o localhost.';return;}navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{s.textContent='Archivos preparados para uso sin conexión.'}).catch(()=>{s.textContent='No se pudo preparar el modo offline. Revisá la conexión y recargá.'});})();
 </script></html>
