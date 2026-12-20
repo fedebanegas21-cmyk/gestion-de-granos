@@ -1,4 +1,4 @@
-const CACHE='gestion-granos-pwa-174-v2';
+const CACHE='gestion-granos-pwa-176-v1';
 const ASSETS=['./index.html','./manifest.webmanifest','./icon-192.png?v=2','./icon-512.png?v=2'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS.map(a=>new Request(a,{cache:'reload'}))))));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('gestion-granos-pwa-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
